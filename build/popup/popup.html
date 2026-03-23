@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 300px;
+      background: #13111C;
+      color: #d0d0d0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.12);
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: #8B5CF6;
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .logo::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 3px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .title { font-size: 15px; font-weight: 700; color: #fff; }
+    .version { font-size: 10px; color: #4a4460; margin-left: auto; }
+
+    .control-group { margin-bottom: 16px; }
+
+    .control-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b6180;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+
+    .toggle-text { font-size: 13px; color: #ccc; }
+
+    .toggle { position: relative; width: 40px; height: 22px; cursor: pointer; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #2a2438;
+      border-radius: 11px;
+      transition: background 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .toggle input:checked + .toggle-slider { background: #8B5CF6; }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    .provider-row { display: flex; gap: 6px; margin-bottom: 8px; }
+
+    .provider-btn {
+      flex: 1;
+      padding: 7px;
+      border: 1px solid rgba(139, 92, 246, 0.12);
+      background: transparent;
+      color: #7c7294;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .provider-btn:hover { border-color: rgba(139, 92, 246, 0.25); color: #ccc; }
+    .provider-btn.active { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.35); color: #a78bfa; }
+
+    .api-key-row { display: flex; gap: 6px; }
+
+    .api-input {
+      flex: 1;
+      padding: 7px 10px;
+      background: #1E1B2E;
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      border-radius: 6px;
+      color: #ccc;
+      font-family: inherit;
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .api-input:focus { border-color: rgba(139, 92, 246, 0.4); }
+    .api-input::placeholder { color: #3d3655; }
+
+    .api-save-btn {
+      padding: 7px 12px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 6px;
+      color: #a78bfa;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .api-save-btn:hover { background: rgba(139, 92, 246, 0.25); }
+
+    .api-status { font-size: 10px; margin-top: 4px; min-height: 14px; }
+    .api-status.saved { color: #4ade80; }
+    .api-status.cleared { color: #7c7294; }
+
+    .features {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(139, 92, 246, 0.08);
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 11px;
+      color: #888;
+    }
+
+    .feature-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .feature-dot.needs-key { background: #8B5CF6; }
+
+    .status {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(139, 92, 246, 0.08);
+      font-size: 11px;
+      color: #4a4460;
+      text-align: center;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8B5CF6;
+      margin-right: 6px;
+      vertical-align: middle;
+      box-shadow: 0 0 6px rgba(139, 92, 246, 0.4);
+    }
+
+    .status-dot.inactive { background: #ef4444; box-shadow: none; }
+
+    .api-usage {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(139, 92, 246, 0.08);
+      font-size: 10px;
+      color: #6b6180;
+      text-align: center;
+    }
+
+    .api-usage.warning { color: #f59e0b; }
+
+    .patterns {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(139, 92, 246, 0.08);
+    }
+
+    .patterns-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .timeframe-toggle {
+      display: flex;
+      gap: 8px;
+      font-size: 10px;
+    }
+
+    .timeframe-btn {
+      background: transparent;
+      border: none;
+      color: #6b6180;
+      cursor: pointer;
+      padding: 2px 4px;
+      transition: color 0.15s;
+      font-family: inherit;
+    }
+
+    .timeframe-btn:hover { color: #a78bfa; }
+    .timeframe-btn.active { color: #a78bfa; font-weight: 600; }
+
+    .stat-cards {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card {
+      flex: 1;
+      padding: 8px;
+      background: rgba(139, 92, 246, 0.04);
+      border: 1px solid rgba(139, 92, 246, 0.08);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #a78bfa;
+      margin-bottom: 2px;
+    }
+
+    .stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b6180;
+    }
+
+    .site-comparison {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .top-insight {
+      font-size: 11px;
+      color: #a78bfa;
+      background: rgba(139, 92, 246, 0.06);
+      border-left: 3px solid #8B5CF6;
+      padding: 8px 10px;
+      border-radius: 4px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .clear-history {
+      font-size: 10px;
+      color: #6b6180;
+      text-align: center;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .clear-history:hover { color: #ef4444; }
+
+    .no-patterns {
+      font-size: 11px;
+      color: #6b6180;
+      text-align: center;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title">Glassbox</div>
+    <div class="version">v0.2.0</div>
+  </div>
+
+  <div class="control-group">
+    <div class="toggle-row">
+      <span class="toggle-text">Enable analysis</span>
+      <label class="toggle">
+        <input type="checkbox" id="enableToggle" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-label">API key <span style="color:#4a4460;font-weight:400;text-transform:none">(optional, for claim analysis)</span></div>
+    <div class="provider-row">
+      <button class="provider-btn active" data-provider="openai">OpenAI</button>
+      <button class="provider-btn" data-provider="anthropic">Anthropic</button>
+    </div>
+    <div class="api-key-row">
+      <input type="password" id="apiKeyInput" placeholder="sk-... or sk-ant-..." class="api-input">
+      <button id="apiKeySave" class="api-save-btn">Save</button>
+    </div>
+    <div id="apiKeyStatus" class="api-status"></div>
+  </div>
+
+  <div class="features">
+    <div class="control-label">Features</div>
+    <div class="feature-item"><span class="feature-dot"></span>Hedging language detection</div>
+    <div class="feature-item"><span class="feature-dot"></span>Response structure analysis</div>
+    <div class="feature-item"><span class="feature-dot"></span>Basic claim identification</div>
+    <div class="feature-item"><span class="feature-dot needs-key"></span>Deep claim extraction (API key)</div>
+    <div class="feature-item"><span class="feature-dot needs-key"></span>Claim confidence scoring (API key)</div>
+  </div>
+
+  <div class="status">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">Active</span>
+  </div>
+
+  <div id="apiUsage" class="api-usage"></div>
+
+  <div class="patterns" id="patternsSection">
+    <div class="patterns-header">
+      <div class="control-label">Your patterns</div>
+      <div class="timeframe-toggle">
+        <button class="timeframe-btn active" data-timeframe="today">today</button>
+        <button class="timeframe-btn" data-timeframe="week">week</button>
+        <button class="timeframe-btn" data-timeframe="all">all</button>
+      </div>
+    </div>
+
+    <div id="patternsContent"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
